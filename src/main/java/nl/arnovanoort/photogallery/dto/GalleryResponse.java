@@ -14,12 +14,12 @@ import java.util.List;
 @AllArgsConstructor
 public class GalleryResponse {
     private String name;
-    private List<GalleryAlbumResponse> albums;
+    private List<AlbumListResponse> albums;
 
     public static GalleryResponse fromAlbums(String galleryName, List<Album> albums){
         return GalleryResponse.builder()
             .name(galleryName)
-            .albums(albums.stream().map(GalleryAlbumResponse::fromAlbum).toList())
+            .albums(albums.stream().map(AlbumListResponse::fromAlbum).toList())
             .build();
     }
 }

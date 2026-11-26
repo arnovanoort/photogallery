@@ -1,7 +1,7 @@
 package nl.arnovanoort.photogallery.service.s3;
 
 import lombok.extern.slf4j.Slf4j;
-import nl.arnovanoort.photogallery.dto.AlbumImport;
+import nl.arnovanoort.photogallery.model.AlbumImport;
 import nl.arnovanoort.photogallery.service.StorageService;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.regions.Region;
@@ -43,7 +43,6 @@ public class S3StorageService implements StorageService {
     @Override
     public String generatePublicURL(String gallery, String albumName, String fileName) {
         String s3FileName = String.join("/", gallery, albumName, fileName);
-        if (s3FileName == null || s3FileName.isEmpty()) return null;
 
         try {
             GetObjectRequest getObjectRequest = GetObjectRequest.builder()
@@ -99,7 +98,7 @@ public class S3StorageService implements StorageService {
         return albums;
     }
 
-    public List<String> listPhotosInAlbum(String albumPrefix) {
+    private List<String> listPhotosInAlbum(String albumPrefix) {
         log.info("fetching photos in album: " + albumPrefix);
         List<String> photos = new ArrayList<>();
 

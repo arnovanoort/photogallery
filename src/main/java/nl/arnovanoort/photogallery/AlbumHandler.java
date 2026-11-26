@@ -4,10 +4,12 @@ import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
 import com.amazonaws.services.lambda.runtime.events.APIGatewayV2HTTPEvent;
 import com.amazonaws.services.lambda.runtime.events.APIGatewayV2HTTPResponse;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import nl.arnovanoort.photogallery.dto.*;
 import nl.arnovanoort.photogallery.model.Album;
+import nl.arnovanoort.photogallery.model.ImportResult;
 import nl.arnovanoort.photogallery.service.AlbumService;
 
 import java.util.List;
@@ -74,8 +76,8 @@ public class AlbumHandler implements RequestHandler<APIGatewayV2HTTPEvent, APIGa
     }
 
     private APIGatewayV2HTTPResponse handleImportAlbums(String gallery) {
-        ImportResponse importResponse = albumService.importAlbums(gallery);
-        return ApiResponse.created(importResponse);
+        ImportResult importResult = albumService.importAlbums(gallery);
+        return ApiResponse.created(ImportResponse.fromImportResult(importResult));
     }
 
     /**
@@ -91,7 +93,7 @@ public class AlbumHandler implements RequestHandler<APIGatewayV2HTTPEvent, APIGa
                     log.info("Fetching album: {} for user: {}", albumId, gallery);
                     return albumService.getAlbum(gallery, albumId);
                 })
-                .map(response -> ApiResponse.ok(response))
+                .map(response -> ApiResponse.ok(AlbumResponse.fromAlbumWithPhotos(response)))
                 .orElseGet(() -> {
                     String albumId = albumIdOp.orElse("unknown");
                     log.warn("Cannot find album for id = '{}' and gallery {}", albumId, gallery);
@@ -102,9 +104,9 @@ public class AlbumHandler implements RequestHandler<APIGatewayV2HTTPEvent, APIGa
     private APIGatewayV2HTTPResponse handleCreateAlbum(String gallery, APIGatewayV2HTTPEvent request) {
         try {
             CreateAlbumRequest createAlbumRequest = objectMapper.readValue(request.getBody(), CreateAlbumRequest.class);
-            Album album = albumService.createAlbum(gallery, createAlbumRequest);
-            return ApiResponse.created(album);
-        } catch (Exception e) {
+            Album album = albumService.createAlbum(gallery, createAlbumRequest.getName(), createAlbumRequest.getAlbumId());
+            return ApiResponse.created(AlbumListResponse.fromAlbum(album));
+        } catch (JsonProcessingException e) {
             log.error("Failed to parse request body: {}", request.getBody(), e);
             return ApiResponse.badRequest("Invalid JSON body");
         }

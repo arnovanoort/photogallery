@@ -5,8 +5,7 @@ import com.amazonaws.services.lambda.runtime.events.APIGatewayV2HTTPResponse;
 import com.fasterxml.jackson.core.type.TypeReference;
 import lombok.extern.slf4j.Slf4j;
 import nl.arnovanoort.photogallery.dto.*;
-import nl.arnovanoort.photogallery.model.Album;
-import nl.arnovanoort.photogallery.model.Photo;
+import nl.arnovanoort.photogallery.model.ImportResult;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -29,15 +28,15 @@ class AlbumHandlerIT extends AbstractAWSEnabledIntegrationTest {
     void testCreateAndGetAlbum() {
         // create new album
         var createResponse = createTestAlbum(testGalleryCitytrips);
-        Album createdAlbum = parseResponse(createResponse.getBody(), Album.class);
+        AlbumListResponse createdAlbum = parseResponse(createResponse.getBody(), AlbumListResponse.class);
 
         // test result
         assertEquals(201, createResponse.getStatusCode());
-        assertEquals(createdAlbum, testAlbum);
+        assertEquals(createdAlbum, testAlbumListResponse);
 
         // fetch created album
         var getAlbumResponse = albumHandler.handleRequest(
-                createRequest("/gallery/test/album", testGalleryCitytrips, "GET", null, Map.of("albumId", createdAlbum.getAlbumId())),
+                createRequest("/gallery/test/album", testGalleryCitytrips, "GET", null, Map.of("albumId", createdAlbum.getId())),
                 null
         );
 
@@ -58,7 +57,7 @@ class AlbumHandlerIT extends AbstractAWSEnabledIntegrationTest {
                 null
         );
         assertEquals(201, importAlbumsResponse.getStatusCode());
-        assertEquals(testImportResponse, parseResponse(importAlbumsResponse.getBody(), ImportResponse.class));
+        assertEquals(testImportResult, parseResponse(importAlbumsResponse.getBody(), ImportResult.class));
 
         var getAlbumsResponse = albumHandler.handleRequest(
                 createRequest("/galleries/test/albums", testGalleryCitytrips, "GET", null),
@@ -68,8 +67,8 @@ class AlbumHandlerIT extends AbstractAWSEnabledIntegrationTest {
         assertEquals(200, getAlbumsResponse.getStatusCode());
         GalleryResponse response = parseResponse(getAlbumsResponse.getBody(), new TypeReference<GalleryResponse>() {});
         assertEquals(2, response.getAlbums().size());
-        assertTrue(response.getAlbums().stream().map(GalleryAlbumResponse::getName).toList().contains("london"));
-        assertTrue(response.getAlbums().stream().map(GalleryAlbumResponse::getName).toList().contains("paris"));
+        assertTrue(response.getAlbums().stream().map(AlbumListResponse::getName).toList().contains("london"));
+        assertTrue(response.getAlbums().stream().map(AlbumListResponse::getName).toList().contains("paris"));
 
         // fetch created album
         String albumId = response.getAlbums().stream().filter(album -> album.getName().equalsIgnoreCase("london")).toList().get(0).getId();
@@ -87,23 +86,18 @@ class AlbumHandlerIT extends AbstractAWSEnabledIntegrationTest {
     Helper method to validate an AlbumResponse
     */
     private void assertAlbumResponse(AlbumResponse albumResponse, String expectedGalleryName, String expectedAlbumName, String[] expectedPhotoFilenames, String[] expectedPresignedUrls ) {
-        var albums = albumResponse.getAlbum();
         var photos = albumResponse.getPhotos();
-        assertEquals(expectedGalleryName, albums.getGallery());
-        assertEquals(expectedAlbumName, albums.getName());
+        assertEquals(expectedGalleryName, albumResponse.getGallery());
+        assertEquals(expectedAlbumName, albumResponse.getName());
         assertIterableEquals(
-                photos.stream().map(Photo::getFilename).sorted().toList(),
-                Arrays.stream(expectedPhotoFilenames).sorted().toList()
-        );
-        assertIterableEquals(
-                photos.stream().map(Photo::getPublicLink).map(presignedUrl -> presignedUrl.split("\\?")[0]).sorted().toList(),
+                photos.stream().map(PhotoResponse::getPublicLink).map(presignedUrl -> presignedUrl.split("\\?")[0]).sorted().toList(),
                 Arrays.stream(expectedPresignedUrls).sorted().toList()
         );
     }
 
     private APIGatewayV2HTTPResponse createTestAlbum(String galleryName) {
         CreateAlbumRequest createAlbumRequest = CreateAlbumRequest.builder()
-                .name(testAlbum.getName())
+                .name(testAlbumListResponse.getName())
                 .albumId(testAlbumLondonId)
                 .build();
 

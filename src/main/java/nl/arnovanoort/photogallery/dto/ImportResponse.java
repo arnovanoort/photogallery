@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import nl.arnovanoort.photogallery.model.ImportResult;
 
 import java.util.List;
 
@@ -14,4 +15,12 @@ import java.util.List;
 public class ImportResponse {
     private String galleryName;
     private List<String> albumNames;
+
+    public static ImportResponse fromImportResult(ImportResult importResult){
+        return ImportResponse
+                .builder()
+                .galleryName(importResult.getGalleryName())
+                .albumNames(importResult.getAlbumNames())
+                .build();
+    }
 }

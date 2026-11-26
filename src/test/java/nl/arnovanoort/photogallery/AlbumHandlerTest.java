@@ -6,6 +6,7 @@ import com.amazonaws.services.lambda.runtime.events.APIGatewayV2HTTPResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import nl.arnovanoort.photogallery.dto.*;
 import nl.arnovanoort.photogallery.model.Album;
+import nl.arnovanoort.photogallery.model.ImportResult;
 import nl.arnovanoort.photogallery.service.AlbumService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -91,8 +92,10 @@ class AlbumHandlerTest {
         // assert
         assertEquals(200, response.getStatusCode());
         AlbumResponse errorResponse = objectMapper.readValue(response.getBody(), AlbumResponse.class);
-        assertEquals(anAlbum(), errorResponse.getAlbum());
-        assertEquals(aListOf2Photos(), errorResponse.getPhotos());
+        assertEquals(anAlbum().getAlbumId(), errorResponse.getAlbumId());
+        assertEquals(anAlbum().getName(), errorResponse.getName());
+        assertEquals(anAlbum().getGallery(), errorResponse.getGallery());
+        assertEquals(aListOf2photoResponses, errorResponse.getPhotos());
     }
 
     @Test
@@ -122,7 +125,7 @@ class AlbumHandlerTest {
                 .build();
         APIGatewayV2HTTPEvent request = createCreateAlbumRequest();
         request.setBody(objectMapper.writeValueAsString(new CreateAlbumRequest(testAlbumName, testAlbumId)));
-        when(albumService.createAlbum(testGallery, createAlbumRequest)).thenReturn(anAlbum());
+        when(albumService.createAlbum(testGallery, createAlbumRequest.getName(), createAlbumRequest.getAlbumId())).thenReturn(anAlbum());
 
         // execute
         APIGatewayV2HTTPResponse response = handler.handleRequest(request, context);
@@ -130,8 +133,8 @@ class AlbumHandlerTest {
         // assert
         assertEquals(201, response.getStatusCode());
 
-        Album album = objectMapper.readValue(response.getBody(), Album.class);
-        assertEquals(anAlbum(), album);
+        AlbumListResponse album = objectMapper.readValue(response.getBody(), AlbumListResponse.class);
+        assertEquals(anAlbumListResponse(), album);
     }
 
     @Test
@@ -154,11 +157,11 @@ class AlbumHandlerTest {
     @Test
     void handleRequest_import_albums() throws Exception {
 
-        ImportResponse importResponse = ImportResponse.builder()
+        ImportResult importResult = ImportResult.builder()
                 .albumNames(aListOf2Albums().stream().map(album -> album.getName()).toList())
                 .galleryName(testGallery)
                 .build();
-        when(albumService.importAlbums(testGallery)).thenReturn(importResponse);
+        when(albumService.importAlbums(testGallery)).thenReturn(importResult);
         APIGatewayV2HTTPEvent request = createImportRequest();
 
         // execute
@@ -166,9 +169,9 @@ class AlbumHandlerTest {
 
         // assert: status en aantal
         assertEquals(201, response.getStatusCode());
-        ImportResponse importResponse1 = objectMapper.readValue(response.getBody(), ImportResponse.class);
-        assertEquals(testGallery, importResponse1.getGalleryName());
-        assertEquals(Arrays.asList(new String[]{testAlbumName, testAnotherAlbumName}), importResponse1.getAlbumNames());
+        ImportResponse importResponse = objectMapper.readValue(response.getBody(), ImportResponse.class);
+        assertEquals(testGallery, importResponse.getGalleryName());
+        assertEquals(Arrays.asList(new String[]{testAlbumName, testAnotherAlbumName}), importResponse.getAlbumNames());
 
     }
     @Test

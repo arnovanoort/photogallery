@@ -15,6 +15,6 @@ public class Album {
     private String gallery;
     private String albumId;
     private String name;
-    private LocalDate  date;
+    private LocalDate date;
 
 }

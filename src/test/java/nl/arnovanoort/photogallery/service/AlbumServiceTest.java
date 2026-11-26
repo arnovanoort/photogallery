@@ -2,6 +2,9 @@ package nl.arnovanoort.photogallery.service;
 
 import nl.arnovanoort.photogallery.dto.*;
 import nl.arnovanoort.photogallery.model.Album;
+import nl.arnovanoort.photogallery.model.AlbumImport;
+import nl.arnovanoort.photogallery.model.AlbumWithPhotos;
+import nl.arnovanoort.photogallery.model.ImportResult;
 import nl.arnovanoort.photogallery.repository.AlbumRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,7 +25,6 @@ import static nl.arnovanoort.photogallery.ObjectMother.testAlbumId;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -55,7 +57,7 @@ public class AlbumServiceTest {
     }
 
     @Test
-    void albumService_getAllAlbums_success_for_emnpty_list() throws  Exception{
+    void albumService_getAllAlbums_success_for_empty_list() throws  Exception{
         when(mockAlbumRepository.getAlbums(testGallery)).thenReturn(anEmptyListOfAlbums());
 
         // execute
@@ -74,7 +76,7 @@ public class AlbumServiceTest {
         when(mockStorageService.generatePublicURL(testGallery, anAlbum().getName(), anOtherPhotoWithoutLink().getFilename())).thenReturn(publicLinkForAnotherPhoto);
 
         // execute
-        Optional<AlbumResponse> result = albumService.getAlbum(testGallery, testAlbumId);
+        Optional<AlbumWithPhotos> result = albumService.getAlbum(testGallery, testAlbumId);
 
         // assert
         assertEquals(anAlbum(), result.get().getAlbum());
@@ -87,7 +89,7 @@ public class AlbumServiceTest {
         when(mockAlbumRepository.getAlbum(testGallery, testAlbumId)).thenReturn(Optional.empty());
 
         // execute
-        Optional<AlbumResponse> result = albumService.getAlbum(testGallery, testAlbumId);
+        Optional<AlbumWithPhotos> result = albumService.getAlbum(testGallery, testAlbumId);
 
         // assert
         assertTrue(result.isEmpty());
@@ -100,7 +102,7 @@ public class AlbumServiceTest {
         when(mockAlbumRepository.getPhotos(testAlbumId)).thenReturn(anEmptyListOfPhotosWithoutLink());
 
         // execute
-        Optional<AlbumResponse> result = albumService.getAlbum(testGallery, testAlbumId);
+        Optional<AlbumWithPhotos> result = albumService.getAlbum(testGallery, testAlbumId);
 
         // assert
         assertEquals(anAlbum(), result.get().getAlbum());
@@ -116,7 +118,7 @@ public class AlbumServiceTest {
                 .build();
 
         // execute
-        Album result = albumService.createAlbum(testGallery, createAlbumRequest);
+        Album result = albumService.createAlbum(testGallery, createAlbumRequest.getName(), createAlbumRequest.getAlbumId());
 
         // assert
         assertEquals(anAlbum(), result);
@@ -131,7 +133,7 @@ public class AlbumServiceTest {
                 .build();
 
         // execute
-        Album result = albumService.createAlbum(testGallery, createAlbumRequest);
+        Album result = albumService.createAlbum(testGallery, createAlbumRequest.getName(), createAlbumRequest.getAlbumId());
 
         // assert
         assertNotNull(result.getAlbumId());
@@ -148,7 +150,7 @@ public class AlbumServiceTest {
         when(mockStorageService.listAlbums(testGallery)).thenReturn(imports);
 
         // execute
-        ImportResponse result = albumService.importAlbums(testGallery);
+        ImportResult result = albumService.importAlbums(testGallery);
 
         // assert: status and album names
         assertEquals(testGallery, result.getGalleryName());

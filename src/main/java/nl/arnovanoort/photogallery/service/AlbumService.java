@@ -1,9 +1,8 @@
 package nl.arnovanoort.photogallery.service;
 
-import nl.arnovanoort.photogallery.dto.AlbumImport;
-import nl.arnovanoort.photogallery.dto.CreateAlbumRequest;
-import nl.arnovanoort.photogallery.dto.AlbumResponse;
-import nl.arnovanoort.photogallery.dto.ImportResponse;
+import nl.arnovanoort.photogallery.model.AlbumImport;
+import nl.arnovanoort.photogallery.model.AlbumWithPhotos;
+import nl.arnovanoort.photogallery.model.ImportResult;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -45,15 +44,15 @@ public class AlbumService {
      * @param gallery
      * @return ImportResponse containing the result of the import
      */
-    public ImportResponse importAlbums(String gallery) {
+    public ImportResult importAlbums(String gallery) {
         List<AlbumImport> albums = storageService.listAlbums(gallery);
         albums.forEach(importAlbum -> {
             log.info("Importing album: {} for gallery {}", importAlbum, gallery);
-            Album album = importAlbum.toAlbum(gallery);
-            List<PhotoWithoutLink> photos = importAlbum.toPhotos(album.getAlbumId());
+            Album album = importAlbum.toAlbum(gallery, clock);
+            List<PhotoWithoutLink> photos = importAlbum.toPhotos(album.getAlbumId(), clock);
             albumRepository.createAlbumAndPhotos(album, photos);
         });
-        return  ImportResponse.builder()
+        return  ImportResult.builder()
                 .galleryName(gallery)
                 .albumNames(albums.stream().map(album -> album.albumName()).toList())
                 .build();
@@ -72,7 +71,7 @@ public class AlbumService {
         return allAlbums;
     }
 
-    public Optional<AlbumResponse> getAlbum(String gallery, String albumId) {
+    public Optional<AlbumWithPhotos> getAlbum(String gallery, String albumId) {
         return albumRepository.getAlbum(gallery, albumId)
                 .map(album -> {
                     // extract album and process photos.
@@ -81,30 +80,28 @@ public class AlbumService {
 
                     List<Photo> photos = photosWithoutLink.stream().map(photo -> {
                             String publicLink = storageService.generatePublicURL(gallery, album.getName(), photo.getFilename());
-    //                        String publicLink = storageService.generatePublicURL(gallery + "/" + album.getName() + "/" + photo.getFilename());
                         return Photo.fromPhoto(photo, publicLink);
                     }
                     ).toList();
 
-                    return AlbumResponse.builder()
+                    return AlbumWithPhotos.builder()
                             .album(album)
                             .photos(photos)
                             .build();
                 });
     }
 
-    public Album createAlbum(String gallery, CreateAlbumRequest createAlbumRequest) {
-        String albumId = Optional.ofNullable(createAlbumRequest.getAlbumId())
+    public Album createAlbum(String gallery, String newAlbumName, String newAlbumId) {
+        String albumId = Optional.ofNullable(newAlbumId)
                 .orElseGet(() -> java.util.UUID.randomUUID().toString());
 
-        log.info("Creating album: name='{}', albumId='{}' for user: {}", createAlbumRequest.getName(), albumId, gallery);
+        log.info("Creating album: name='{}', albumId='{}' for user: {}", newAlbumName, albumId, gallery);
 
-        // TODO: Album should not know about pk/sk
         Album album = Album
                 .builder()
                 .gallery(gallery)
                 .albumId(albumId)
-                .name(createAlbumRequest.getName())
+                .name(newAlbumName)
                 .date(LocalDate.now(clock))
                 .build();
         albumRepository.createAlbum(album);

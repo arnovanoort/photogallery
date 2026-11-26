@@ -7,20 +7,18 @@ import lombok.NoArgsConstructor;
 import nl.arnovanoort.photogallery.model.Album;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class GalleryAlbumResponse {
+public class AlbumListResponse {
     private String name;
     private String id;
     private LocalDate date;
 
-    public static GalleryAlbumResponse fromAlbum(Album album){
-        return GalleryAlbumResponse.builder()
+    public static AlbumListResponse fromAlbum(Album album){
+        return AlbumListResponse.builder()
                 .name(album.getName())
                 .id(album.getAlbumId())
                 .date(album.getDate())

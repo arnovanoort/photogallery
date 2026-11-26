@@ -1,7 +1,5 @@
 package nl.arnovanoort.photogallery.repository;
 
-import com.amazonaws.services.lambda.runtime.Context;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import nl.arnovanoort.photogallery.model.Album;
 import nl.arnovanoort.photogallery.repository.dynamo.DynamoAlbum;
 import nl.arnovanoort.photogallery.repository.dynamo.DynamoAlbumRepository;
@@ -38,7 +36,6 @@ import static nl.arnovanoort.photogallery.ObjectMother.*;
 class DynamoAlbumRepositoryTest {
 
     private DynamoAlbumRepository repository;
-    private ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
     private static final String GALLERY = "demo";
     @Mock
     private DynamoDbEnhancedClient mockEnhancedClient;
@@ -46,8 +43,6 @@ class DynamoAlbumRepositoryTest {
     private DynamoDbTable<DynamoAlbum> mockAlbumTable;
     @Mock
     private DynamoDbTable<DynamoPhoto> mockPhotoTable;
-    @Mock
-    private Context context;
 
     @BeforeEach
     void setUp() {

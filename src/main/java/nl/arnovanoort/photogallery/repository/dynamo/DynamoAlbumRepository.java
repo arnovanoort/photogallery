@@ -13,7 +13,6 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * each Photo has a partition key of the form 123#Photo For sortkey
@@ -58,7 +57,7 @@ public class DynamoAlbumRepository implements AlbumRepository {
                 .items()
                 .stream()
                 .map(DynamoAlbum::toAlbum)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override
@@ -90,7 +89,7 @@ public class DynamoAlbumRepository implements AlbumRepository {
                 .items()
                 .stream()
                 .map(DynamoPhoto::toPhoto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Override

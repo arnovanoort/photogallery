@@ -1,10 +1,9 @@
 package nl.arnovanoort.photogallery;
 
-import nl.arnovanoort.photogallery.dto.GalleryAlbumResponse;
-import nl.arnovanoort.photogallery.dto.GalleryResponse;
-import nl.arnovanoort.photogallery.dto.ImportResponse;
-import nl.arnovanoort.photogallery.model.Album;
+import nl.arnovanoort.photogallery.dto.AlbumListResponse;
 import nl.arnovanoort.photogallery.dto.AlbumResponse;
+import nl.arnovanoort.photogallery.dto.GalleryResponse;
+import nl.arnovanoort.photogallery.model.ImportResult;
 import nl.arnovanoort.photogallery.repository.AlbumRepository;
 import nl.arnovanoort.photogallery.repository.dynamo.DynamoAlbumRepository;
 import nl.arnovanoort.photogallery.service.AlbumService;
@@ -186,25 +185,27 @@ abstract class AbstractAWSEnabledIntegrationTest {
         }
     }
 
-    Album testAlbum = new Album(
-        testGalleryCitytrips,
-        testAlbumLondonId,
-        testAlbumLondonName,
-        LocalDate.now(albumCreationDateTimeClock)
-    );
+    AlbumListResponse testAlbumListResponse = AlbumListResponse.builder()
+            .name(testAlbumLondonName)
+            .id(testAlbumLondonId)
+            .date(LocalDate.now(albumCreationDateTimeClock))
+            .build();
 
     AlbumResponse testAlbumResponse = new AlbumResponse(
-        testAlbum,
-        List.of()
+            testGalleryCitytrips,
+            testAlbumLondonId,
+            testAlbumLondonName,
+            LocalDate.now(albumCreationDateTimeClock),
+            List.of()
     );
 
-    GalleryAlbumResponse londonAlbumResponse = new GalleryAlbumResponse(
+    AlbumListResponse londonAlbumResponse = new AlbumListResponse(
             testAlbumLondonName,
             testAlbumLondonId,
             LocalDate.now(albumCreationDateTimeClock)
     );
 
-    GalleryAlbumResponse parisAlbumResponse = new GalleryAlbumResponse(
+    AlbumListResponse parisAlbumResponse = new AlbumListResponse(
             testAlbumParisName,
             testAlbumParisId,
             LocalDate.now(albumCreationDateTimeClock)
@@ -215,7 +216,7 @@ abstract class AbstractAWSEnabledIntegrationTest {
             List.of(londonAlbumResponse, parisAlbumResponse)
     );
 
-    ImportResponse testImportResponse = new ImportResponse(
+    ImportResult testImportResult = new ImportResult(
             testGalleryCitytrips,
             Arrays.asList(new String[]{testAlbumLondonName, testAlbumParisName})
     );

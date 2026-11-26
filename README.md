@@ -24,7 +24,7 @@ The application is implemented in the AWS cloud using
 2. **API Management Layer (Amazon API Gateway HTTP API v2)**:
    - Routes requests (`/albums`, `/album`, `/import`) and handles CORS headers for the backend Lambda function.
 3. **Compute Layer (AWS Lambda - `AlbumHandler.java`)**:
-   - Runs on the Java 21 runtime.
+   - Runs on the Java 21 runtime and built using a hexagonal architecture.
    - Handles `APIGatewayV2HTTPEvent` requests in [`AlbumHandler`](src/main/java/nl/arnovanoort/photogallery/AlbumHandler.java).
    - Interacts with DynamoDB via `DynamoAlbumRepository` and generates secure pre-signed download URLs via `S3StorageService`.
 4. **Persistence & Storage Layer**:
@@ -84,7 +84,7 @@ Infrastructure is managed with Terraform.
 ## DynamoDB Data Model (Single Table Design)
 | Entity | Partition Key (PK) | Sort Key (SK) | Key Attributes                                        |
 | :--- | :--- | :--- |:------------------------------------------------------|
-| **Album** | `ALBUM#<ID>` | `METADATA` | `name` (name), `location` (location), `date` (date) |
+| **Album** | `PHOTOGALLERY#<ID>` | `ALBUM#<ID>` | `name` (name), `location` (location), `date` (date) |
 | **Photo** | `ALBUM#<ID>` | `PHOTO#<ID>` | `title` (title), `filename`, `date` (date)          |
 | **Comment** | `PHOTO#<ID>` | `COMMENT#<ID>` | `name` (author), `text` (text), `date` (date)         |
 

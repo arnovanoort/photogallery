@@ -1,6 +1,6 @@
 package nl.arnovanoort.photogallery.service;
 
-import nl.arnovanoort.photogallery.dto.AlbumImport;
+import nl.arnovanoort.photogallery.model.AlbumImport;
 
 import java.util.List;
 
@@ -9,5 +9,5 @@ public interface StorageService {
 
     List<AlbumImport> listAlbums(String galleryName);
 
-    void uploadPhoto(String testGalleryCitytrips, String album, String filename, byte[] bytes);
+    void uploadPhoto(String gallery, String album, String filename, byte[] bytes);
 }

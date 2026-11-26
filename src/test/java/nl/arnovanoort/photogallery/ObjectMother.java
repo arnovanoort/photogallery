@@ -1,6 +1,8 @@
 package nl.arnovanoort.photogallery;
 
-import nl.arnovanoort.photogallery.dto.AlbumResponse;
+import nl.arnovanoort.photogallery.dto.AlbumListResponse;
+import nl.arnovanoort.photogallery.dto.PhotoResponse;
+import nl.arnovanoort.photogallery.model.AlbumWithPhotos;
 import nl.arnovanoort.photogallery.model.Album;
 import nl.arnovanoort.photogallery.model.PhotoWithoutLink;
 import nl.arnovanoort.photogallery.model.Photo;
@@ -11,6 +13,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class ObjectMother {
+    public final static String testBucket = "photogalleryBucketName";
     public final static String testGallery = "demo";
 
     private static Album anAlbum;
@@ -44,6 +47,9 @@ public class ObjectMother {
         }
         return anAlbum;
     }
+    public static AlbumListResponse anAlbumListResponse() {
+        return AlbumListResponse.fromAlbum(anAlbum());
+    }
 
     public static Album anOtherAlbum() {
         if(anOtherAlbum == null){
@@ -74,7 +80,6 @@ public class ObjectMother {
                     .photoId(aPhotoId)
                     .filename("testPhotoFilename")
                     .date(LocalDateTime.now(clock))
-//                    .publicLink("test photo presigned url")
                     .build();
         }
         return aPhotoWithoutLink;
@@ -103,13 +108,14 @@ public class ObjectMother {
     }
 
     public static List<Photo> aListOf2Photos() { return List.of(aPhoto(), anOtherPhoto()); }
+    public static List<PhotoResponse> aListOf2photoResponses = aListOf2Photos().stream().map(photo -> PhotoResponse.fromPhoto(photo)).toList();
     public static List<PhotoWithoutLink> aListOf2PhotosWithoutLink() { return List.of(aPhotoWithoutLink(), anOtherPhotoWithoutLink()); }
     public static List<PhotoWithoutLink> anEmptyListOfPhotosWithoutLink() {
         return List.of();
     }
 
-    public static AlbumResponse albumResponseWith2Photos(){
-      return AlbumResponse
+    public static AlbumWithPhotos albumResponseWith2Photos(){
+      return AlbumWithPhotos
               .builder()
               .album(anAlbum())
               .photos(aListOf2Photos())

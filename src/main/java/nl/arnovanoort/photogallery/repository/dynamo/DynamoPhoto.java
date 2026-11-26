@@ -27,18 +27,12 @@ public class DynamoPhoto {
     @DynamoDbPartitionKey
     @DynamoDbAttribute("pk")
     public String getPk() {
-        if (pk == null) {
-            return "ALBUM#" + albumId;
-        }
         return pk;
     }
 
     @DynamoDbSortKey
     @DynamoDbAttribute("sk")
     public String getSk() {
-        if (sk == null) {
-            return "PHOTO#" + photoId;
-        }
         return sk;
     }
 
